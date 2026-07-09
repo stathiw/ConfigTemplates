@@ -123,6 +123,22 @@ else
 fi
 echo
 
+# Install Tailscale
+read -p "Do you want to install Tailscale? (Y/n): " install_tailscale
+if [[ "$install_tailscale" == "Y" || "$install_tailscale" == "y" || -z "$install_tailscale" ]]; then
+    echo "Installing Tailscale..."
+
+    if command -v tailscale &> /dev/null; then
+        echo "Tailscale is already installed: $(tailscale version)"
+    else
+        curl -fsSL https://tailscale.com/install.sh | sh
+        echo "Tailscale installed. Run 'sudo tailscale up' to connect."
+    fi
+else
+    echo "Skipping Tailscale installation."
+fi
+echo
+
 # Set up bash git prompts
 echo "Setting up bash git prompt..."
 # Clone the bash-git-prompt repository
