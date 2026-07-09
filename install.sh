@@ -49,40 +49,25 @@ else
 fi
 echo
 
-# Ask user if install Copilot in vim
-read -p "Do you want to install Copilot in vim? (Y/n): " install_copilot
-if [[ "$install_copilot" == "Y" || "$install_copilot" == "y" || -z "$install_copilot" ]]; then
-    echo "Installing Copilot in vim..."
+# Ask user if they want to install Claude Code CLI
+read -p "Do you want to install Claude Code CLI? (Y/n): " install_claude
+if [[ "$install_claude" == "Y" || "$install_claude" == "y" || -z "$install_claude" ]]; then
+    if command -v claude &> /dev/null; then
+        echo "Claude Code is already installed: $(claude --version)"
+    else
+        echo "Installing Claude Code CLI..."
 
-    ### Install dependencies
-    sudo apt update
-    sudo apt install vim
+        if ! command -v node &> /dev/null || [ "$(node -v | cut -d. -f1 | tr -d v)" -lt 18 ]; then
+            curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+            \. "$HOME/.nvm/nvm.sh"
+            nvm install 22
+        fi
 
-    # Install nodejs
-    # Download and install nvm:
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-
-    # in lieu of restarting the shell
-    \. "$HOME/.nvm/nvm.sh"
-
-    # Download and install Node.js:
-    nvm install 22
-
-    # Verify the Node.js version:
-    node -v # Should print "v22.17.0".
-    nvm current # Should print "v22.17.0".
-
-    # Verify npm version:
-    npm -v # Should print "10.9.2".
-
-    ### Install copilot.vim
-    git clone --depth=1 https://github.com/github/copilot.vim.git \
-        ~/.vim/pack/github/start/copilot.vim
-
-    
-    echo "Copilot installed successfully."
+        npm install -g @anthropic-ai/claude-code
+        echo "Claude Code installed successfully."
+    fi
 else
-    echo "Skipping Copilot installation."
+    echo "Skipping Claude Code installation."
 fi
 echo
 
